@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>作品集 · 视频合集</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f6fa;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            color: #1e293b;
+        }
+
+        .main-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* 左侧面板 */
+        .left-panel {
+            flex: 0 0 65%;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            height: 100%;
+        }
+
+        .video-wrapper {
+            flex: 1;
+            background-color: #0b0e14;
+            border-radius: 0;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .video-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        .info-panel {
+            flex: 0 0 auto;
+            background-color: #ffffff;
+            border-radius: 0;
+            padding: 22px 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            border: 1px solid #edf2f7;
+            min-height: 170px;
+        }
+
+        .keywords-box {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .keyword-tag {
+            padding: 5px 14px;
+            background-color: #f1f5f9;
+            color: #334155;
+            border-radius: 0;
+            font-size: 13px;
+            font-weight: 450;
+            letter-spacing: 0.2px;
+        }
+
+        .desc-box {
+            font-size: 14px;
+            color: #475569;
+            line-height: 1.6;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            word-break: break-word;
+        }
+
+        /* 右侧面板 — 相对定位，让回形针相对于它定位 */
+        .right-panel {
+            flex: 1;
+            background-color: #ffffff;
+            border-radius: 0;
+            padding: 0 0 20px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            border: 1px solid #edf2f7;
+            position: relative;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 22px 12px 22px;
+            border-bottom: 1px solid #e9edf3;
+        }
+
+        .panel-title {
+            font-size: 17px;
+            color: #0f172a;
+            font-weight: 550;
+            letter-spacing: 0.3px;
+        }
+
+        /* 回形针按钮 — 透明底，镂空线条，半透明灰色 */
+        .manage-btn {
+            position: absolute;
+            top: -12px;
+            right: -8px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            color: rgba(0, 0, 0, 0.45);   /* 控制 SVG 颜色 */
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+            transform: rotate(-5deg);
+            transition: all 0.15s;
+            z-index: 20;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(0, 0, 0, 0.25);   /* 更淡的轮廓 */
+            outline: none;                /* 移除浏览器默认聚焦框 */
+        }
+
+        .manage-btn svg {
+            width: 44px;
+            height: 44px;
+            stroke-width: 1.8;           /* 线条粗细适中 */
+        }
+
+        .manage-btn:hover {
+            color: rgba(0, 0, 0, 0.7);
+            filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.15));
+            transform: rotate(-3deg) scale(1.02);
+        }
+
+        /* 管理状态下的按钮（退出管理）— 红色文本块 */
+        .manage-btn.danger {
+            background-color: #b91c1c;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 6px 16px;
+            border-radius: 0;
+            transform: none;
+            filter: none;
+            top: -12px;
+            right: -8px;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            width: auto;
+            height: auto;
+        }
+
+        .manage-btn.danger:hover {
+            background-color: #991b1b;
+            transform: none;
+            filter: none;
+        }
+
+        .list-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 22px;
+        }
+
+        .list-container::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .list-container::-webkit-scrollbar-thumb {
+            background-color: #d4d9e2;
+            border-radius: 0;
+        }
+
+        .video-item {
+            padding: 16px 0;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #edf2f7;
+            background: transparent;
+        }
+
+        .video-item:last-child {
+            border-bottom: none;
+        }
+
+        .video-item:hover {
+            background-color: #fafcff;
+        }
+
+        .video-item.active {
+            background-color: #f0f3f8;
+            color: #1e293b;
+            margin: 0 -22px;
+            padding: 16px 22px;
+            border-bottom: 1px solid #f0f3f8;
+        }
+
+        .video-item.active .item-title {
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+        .video-item.active .item-arrow {
+            color: #1e293b;
+        }
+
+        .item-title {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 440;
+            color: #1e293b;
+        }
+
+        .item-arrow {
+            color: #94a3b8;
+            font-size: 16px;
+            font-weight: 300;
+        }
+
+        .edit-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .edit-btn, .del-btn {
+            padding: 4px 12px;
+            border: none;
+            border-radius: 0;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.2s;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .edit-btn:hover {
+            background-color: #dbeafe;
+            color: #1e4b8f;
+        }
+
+        .del-btn:hover {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .add-btn {
+            margin: 16px 22px 6px 22px;
+            width: calc(100% - 44px);
+            padding: 12px;
+            background-color: #ffffff;
+            color: #1e293b;
+            border: 1px dashed #a0b3cc;
+            border-radius: 0;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+            letter-spacing: 0.3px;
+        }
+
+        .add-btn:hover {
+            background-color: #f8fafc;
+            border-color: #62748c;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* 模态框 — 全部直角 */
+        .modal-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            display: none;
+        }
+
+        .modal-box {
+            width: 480px;
+            background-color: #ffffff;
+            border-radius: 0;
+            padding: 28px 30px;
+            box-shadow: 0 15px 30px -8px rgba(0, 0, 0, 0.15);
+            border: 1px solid #e2e8f0;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 550;
+            color: #0f172a;
+            margin-bottom: 22px;
+            letter-spacing: -0.2px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            color: #334155;
+            margin-bottom: 6px;
+            font-weight: 470;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cfd9e6;
+            border-radius: 0;
+            font-size: 14px;
+            transition: all 0.2s;
+            background-color: #ffffff;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #1e293b;
+            box-shadow: 0 0 0 2px rgba(30, 41, 59, 0.1);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 14px;
+            margin-top: 28px;
+        }
+
+        .modal-btn {
+            padding: 8px 24px;
+            border-radius: 0;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            border: none;
+            transition: all 0.2s;
+            letter-spacing: 0.2px;
+        }
+
+        .btn-cancel {
+            background-color: #f1f5f9;
+            color: #334155;
+        }
+
+        .btn-cancel:hover {
+            background-color: #e2e8f0;
+        }
+
+        .btn-confirm {
+            background-color: #1e293b;
+            color: #ffffff;
+        }
+
+        .btn-confirm:hover {
+            background-color: #0f172a;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- 左侧面板 -->
+        <div class="left-panel">
+            <div class="video-wrapper">
+                <iframe id="videoFrame" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+            <div class="info-panel">
+                <div class="keywords-box" id="keywordsBox"></div>
+                <div class="desc-box" id="descBox"></div>
+            </div>
+        </div>
+
+        <!-- 右侧面板 (相对定位容器) -->
+        <div class="right-panel">
+            <div class="panel-header">
+                <h2 class="panel-title">视频合集</h2>
+            </div>
+            <!-- 替换为指定的回形针SVG -->
+            <button class="manage-btn" id="manageBtn">
+                <svg t="1773043726130" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1636" width="44" height="44"><path d="M311.68 892.8a190.56 190.56 0 0 1-134.72-325.28l355.04-354.88A8 8 0 0 1 544 224L188.32 578.88A174.56 174.56 0 1 0 435.2 825.6l474.88-474.88A125.76 125.76 0 1 0 732.32 172.8L373.44 531.52a84.64 84.64 0 1 0 119.84 119.84l260.8-260.64a8 8 0 0 1 11.36 11.36L504.48 662.72a100.64 100.64 0 1 1-142.4-142.4l358.88-358.88a141.76 141.76 0 1 1 200.48 200.48L446.4 836.96a189.28 189.28 0 0 1-134.72 55.84z" p-id="1637"></path></svg>
+            </button>
+
+            <div class="list-container" id="listContainer"></div>
+            <button class="add-btn hidden" id="addBtn">+ 新增项目</button>
+        </div>
+    </div>
+
+    <!-- 密码输入模态框 -->
+    <div class="modal-mask" id="passwordModal">
+        <div class="modal-box">
+            <div class="modal-title">管理密钥</div>
+            <div class="form-group">
+                <input type="password" class="form-input" id="passwordInput" placeholder="输入密钥">
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn btn-cancel" id="pwdCancelBtn">取消</button>
+                <button class="modal-btn btn-confirm" id="pwdConfirmBtn">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑项目模态框 -->
+    <div class="modal-mask" id="editModal">
+        <div class="modal-box">
+            <div class="modal-title" id="editModalTitle">编辑项目</div>
+            <div class="form-group">
+                <label class="form-label">项目名称</label>
+                <input type="text" class="form-input" id="editTitle" placeholder="例如：概念短片">
+            </div>
+            <div class="form-group">
+                <label class="form-label">B站嵌入链接</label>
+                <input type="text" class="form-input" id="editVideoUrl" placeholder="https://player.bilibili.com/player.html?bvid=BV1xx...">
+            </div>
+            <div class="form-group">
+                <label class="form-label">关键词（英文逗号分隔）</label>
+                <input type="text" class="form-input" id="editKeywords" placeholder="例如：设计,动态,实验">
+            </div>
+            <div class="form-group">
+                <label class="form-label">简介</label>
+                <input type="text" class="form-input" id="editDesc" placeholder="三行以内简介">
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn btn-cancel" id="editCancelBtn">取消</button>
+                <button class="modal-btn btn-confirm" id="editConfirmBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 配置
+        const SECRET_KEY = 'm';
+        const defaultData = [
+            {
+                id: 1,
+                title: '示例项目 01',
+                videoUrl: 'https://player.bilibili.com/player.html?bvid=BV1xx411c7mX&page=1&autoplay=0',
+                keywords: ['动态设计', '视觉实验', 'MG动画'],
+                description: '为品牌创作的动态视觉片段，融合了图形与实拍，探索运动与节奏。'
+            },
+            {
+                id: 2,
+                title: '示例项目 02',
+                videoUrl: 'https://player.bilibili.com/player.html?bvid=BV1k4411L7Nk&page=1&autoplay=0',
+                keywords: ['UI 设计', '界面动效', '交互原型'],
+                description: '一个移动应用的概念设计展示，专注于微交互与过渡效果。'
+            },
+            {
+                id: 3,
+                title: '示例项目 03',
+                videoUrl: 'https://player.bilibili.com/player.html?bvid=BV17x411w7KC&page=1&autoplay=0',
+                keywords: ['创意编程', '生成艺术', 'TouchDesigner'],
+                description: '使用实时渲染引擎创作的视听作品，探讨数字材质与光影。'
+            }
+        ];
+
+        let videoList = [];
+        let currentId = null;
+        let isManageMode = false;
+        let editId = null;
+
+        const videoFrame = document.getElementById('videoFrame');
+        const keywordsBox = document.getElementById('keywordsBox');
+        const descBox = document.getElementById('descBox');
+        const listContainer = document.getElementById('listContainer');
+        const manageBtn = document.getElementById('manageBtn');
+        const addBtn = document.getElementById('addBtn');
+        const passwordModal = document.getElementById('passwordModal');
+        const passwordInput = document.getElementById('passwordInput');
+        const pwdCancelBtn = document.getElementById('pwdCancelBtn');
+        const pwdConfirmBtn = document.getElementById('pwdConfirmBtn');
+        const editModal = document.getElementById('editModal');
+        const editModalTitle = document.getElementById('editModalTitle');
+        const editTitle = document.getElementById('editTitle');
+        const editVideoUrl = document.getElementById('editVideoUrl');
+        const editKeywords = document.getElementById('editKeywords');
+        const editDesc = document.getElementById('editDesc');
+        const editCancelBtn = document.getElementById('editCancelBtn');
+        const editConfirmBtn = document.getElementById('editConfirmBtn');
+
+        // 替换为指定的回形针SVG字符串（退出管理模式时恢复）
+        const PAPERCLIP_SVG = `<svg t="1773043726130" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1636" width="44" height="44"><path d="M311.68 892.8a190.56 190.56 0 0 1-134.72-325.28l355.04-354.88A8 8 0 0 1 544 224L188.32 578.88A174.56 174.56 0 1 0 435.2 825.6l474.88-474.88A125.76 125.76 0 1 0 732.32 172.8L373.44 531.52a84.64 84.64 0 1 0 119.84 119.84l260.8-260.64a8 8 0 0 1 11.36 11.36L504.48 662.72a100.64 100.64 0 1 1-142.4-142.4l358.88-358.88a141.76 141.76 0 1 1 200.48 200.48L446.4 836.96a189.28 189.28 0 0 1-134.72 55.84z" p-id="1637"></path></svg>`;
+
+        function init() {
+            const stored = localStorage.getItem('bilibiliVideoList');
+            videoList = stored ? JSON.parse(stored) : defaultData;
+            renderList();
+            if (videoList.length > 0) {
+                switchVideo(videoList[0].id);
+            }
+            bindEvents();
+        }
+
+        function renderList() {
+            listContainer.innerHTML = '';
+            videoList.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = `video-item ${currentId === item.id ? 'active' : ''}`;
+                itemDiv.dataset.id = item.id;
+
+                if (isManageMode) {
+                    itemDiv.innerHTML = `
+                        <span class="item-title">${item.title}</span>
+                        <div class="edit-actions">
+                            <button class="edit-btn" data-id="${item.id}">编辑</button>
+                            <button class="del-btn" data-id="${item.id}">删除</button>
+                        </div>
+                    `;
+                } else {
+                    itemDiv.innerHTML = `
+                        <span class="item-title">${item.title}</span>
+                        <span class="item-arrow">→</span>
+                    `;
+                }
+                listContainer.appendChild(itemDiv);
+            });
+        }
+
+        function switchVideo(id) {
+            const target = videoList.find(v => v.id === id);
+            if (!target) return;
+            currentId = id;
+            videoFrame.src = target.videoUrl;
+            renderKeywords(target.keywords);
+            descBox.innerText = target.description;
+
+            document.querySelectorAll('.video-item').forEach(el => {
+                el.classList.remove('active');
+                if (Number(el.dataset.id) === id) el.classList.add('active');
+            });
+        }
+
+        function renderKeywords(keywords) {
+            keywordsBox.innerHTML = '';
+            keywords.forEach(k => {
+                const span = document.createElement('span');
+                span.className = 'keyword-tag';
+                span.innerText = k;
+                keywordsBox.appendChild(span);
+            });
+        }
+
+        function saveData() {
+            localStorage.setItem('bilibiliVideoList', JSON.stringify(videoList));
+        }
+
+        function bindEvents() {
+            listContainer.addEventListener('click', (e) => {
+                const item = e.target.closest('.video-item');
+                if (!item || isManageMode) return;
+                const id = Number(item.dataset.id);
+                switchVideo(id);
+            });
+
+            manageBtn.addEventListener('click', () => {
+                if (isManageMode) {
+                    exitManageMode();
+                } else {
+                    passwordModal.style.display = 'flex';
+                    passwordInput.value = '';
+                    passwordInput.focus();
+                }
+            });
+
+            pwdCancelBtn.addEventListener('click', () => passwordModal.style.display = 'none');
+            pwdConfirmBtn.addEventListener('click', () => {
+                if (passwordInput.value.trim() === SECRET_KEY) {
+                    passwordModal.style.display = 'none';
+                    enterManageMode();
+                } else {
+                    alert('密钥错误');
+                    passwordInput.focus();
+                }
+            });
+
+            listContainer.addEventListener('click', (e) => {
+                if (!isManageMode) return;
+                if (e.target.classList.contains('edit-btn')) {
+                    const id = Number(e.target.dataset.id);
+                    openEditModal(id);
+                } else if (e.target.classList.contains('del-btn')) {
+                    const id = Number(e.target.dataset.id);
+                    if (confirm('确定删除该项目？')) {
+                        videoList = videoList.filter(v => v.id !== id);
+                        saveData();
+                        if (currentId === id && videoList.length > 0) {
+                            switchVideo(videoList[0].id);
+                        } else if (videoList.length === 0) {
+                            videoFrame.src = '';
+                            keywordsBox.innerHTML = '';
+                            descBox.innerText = '';
+                            currentId = null;
+                        }
+                        renderList();
+                    }
+                }
+            });
+
+            addBtn.addEventListener('click', () => openEditModal(null));
+
+            editCancelBtn.addEventListener('click', () => {
+                editModal.style.display = 'none';
+                editId = null;
+            });
+            editConfirmBtn.addEventListener('click', () => {
+                const title = editTitle.value.trim();
+                const videoUrl = editVideoUrl.value.trim();
+                const keywordsStr = editKeywords.value.trim();
+                const description = editDesc.value.trim();
+
+                if (!title || !videoUrl) {
+                    alert('项目名称和视频链接为必填');
+                    return;
+                }
+                const keywords = keywordsStr ? keywordsStr.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+                if (editId) {
+                    const idx = videoList.findIndex(v => v.id === editId);
+                    if (idx !== -1) {
+                        videoList[idx] = { ...videoList[idx], title, videoUrl, keywords, description };
+                    }
+                } else {
+                    const newId = videoList.length ? Math.max(...videoList.map(v => v.id)) + 1 : 1;
+                    videoList.push({ id: newId, title, videoUrl, keywords, description });
+                }
+
+                saveData();
+                renderList();
+                if (editId === currentId || (!editId && videoList.length > 0)) {
+                    switchVideo(editId || videoList[videoList.length - 1].id);
+                }
+                editModal.style.display = 'none';
+                editId = null;
+            });
+
+            window.addEventListener('click', (e) => {
+                if (e.target === passwordModal) passwordModal.style.display = 'none';
+                if (e.target === editModal) {
+                    editModal.style.display = 'none';
+                    editId = null;
+                }
+            });
+
+            passwordInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') pwdConfirmBtn.click();
+            });
+        }
+
+        function enterManageMode() {
+            isManageMode = true;
+            // 替换按钮内容为文本
+            manageBtn.innerHTML = '退出管理';
+            manageBtn.classList.add('danger');
+            addBtn.classList.remove('hidden');
+            renderList();
+        }
+
+        function exitManageMode() {
+            isManageMode = false;
+            // 恢复指定的回形针 SVG
+            manageBtn.innerHTML = PAPERCLIP_SVG;
+            manageBtn.classList.remove('danger');
+            addBtn.classList.add('hidden');
+            renderList();
+        }
+
+        function openEditModal(id) {
+            editId = id;
+            if (id) {
+                const item = videoList.find(v => v.id === id);
+                editModalTitle.innerText = '编辑项目';
+                editTitle.value = item.title;
+                editVideoUrl.value = item.videoUrl;
+                editKeywords.value = item.keywords.join(', ');
+                editDesc.value = item.description;
+            } else {
+                editModalTitle.innerText = '新增项目';
+                editTitle.value = '';
+                editVideoUrl.value = '';
+                editKeywords.value = '';
+                editDesc.value = '';
+            }
+            editModal.style.display = 'flex';
+            editTitle.focus();
+        }
+
+        init();
+    </script>
+</body>
+</html>
