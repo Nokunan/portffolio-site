@@ -131,7 +131,7 @@
             border: none;
             cursor: pointer;
             padding: 0;
-            color: rgba(0, 0, 0, 0.45);   /* 控制 SVG 颜色 */
+            color: rgba(0, 0, 0, 0.45);
             filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
             transform: rotate(-5deg);
             transition: all 0.15s;
@@ -141,14 +141,14 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: rgba(0, 0, 0, 0.25);   /* 更淡的轮廓 */
-            outline: none;                /* 移除浏览器默认聚焦框 */
+            color: rgba(0, 0, 0, 0.25);
+            outline: none;
         }
 
         .manage-btn svg {
             width: 44px;
             height: 44px;
-            stroke-width: 1.8;           /* 线条粗细适中 */
+            stroke-width: 1.8;
         }
 
         .manage-btn:hover {
@@ -250,7 +250,8 @@
             gap: 10px;
         }
 
-        .edit-btn, .del-btn {
+        .edit-btn,
+        .del-btn {
             padding: 4px 12px;
             border: none;
             border-radius: 0;
@@ -411,9 +412,14 @@
             <div class="panel-header">
                 <h2 class="panel-title">视频合集</h2>
             </div>
-            <!-- 替换为指定的回形针SVG -->
+            <!-- 回形针管理按钮 -->
             <button class="manage-btn" id="manageBtn">
-                <svg t="1773043726130" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1636" width="44" height="44"><path d="M311.68 892.8a190.56 190.56 0 0 1-134.72-325.28l355.04-354.88A8 8 0 0 1 544 224L188.32 578.88A174.56 174.56 0 1 0 435.2 825.6l474.88-474.88A125.76 125.76 0 1 0 732.32 172.8L373.44 531.52a84.64 84.64 0 1 0 119.84 119.84l260.8-260.64a8 8 0 0 1 11.36 11.36L504.48 662.72a100.64 100.64 0 1 1-142.4-142.4l358.88-358.88a141.76 141.76 0 1 1 200.48 200.48L446.4 836.96a189.28 189.28 0 0 1-134.72 55.84z" p-id="1637"></path></svg>
+                <svg t="1773043726130" class="icon" viewBox="0 0 1024 1024" version="1.1"
+                    xmlns="http://www.w3.org/2000/svg" p-id="1636" width="44" height="44">
+                    <path
+                        d="M311.68 892.8a190.56 190.56 0 0 1-134.72-325.28l355.04-354.88A8 8 0 0 1 544 224L188.32 578.88A174.56 174.56 0 1 0 435.2 825.6l474.88-474.88A125.76 125.76 0 1 0 732.32 172.8L373.44 531.52a84.64 84.64 0 1 0 119.84 119.84l260.8-260.64a8 8 0 0 1 11.36 11.36L504.48 662.72a100.64 100.64 0 1 1-142.4-142.4l358.88-358.88a141.76 141.76 0 1 1 200.48 200.48L446.4 836.96a189.28 189.28 0 0 1-134.72 55.84z"
+                        p-id="1637"></path>
+                </svg>
             </button>
 
             <div class="list-container" id="listContainer"></div>
@@ -445,7 +451,8 @@
             </div>
             <div class="form-group">
                 <label class="form-label">B站嵌入链接</label>
-                <input type="text" class="form-input" id="editVideoUrl" placeholder="https://player.bilibili.com/player.html?bvid=BV1xx...">
+                <input type="text" class="form-input" id="editVideoUrl"
+                    placeholder="https://player.bilibili.com/player.html?bvid=BV1xx...">
             </div>
             <div class="form-group">
                 <label class="form-label">关键词（英文逗号分隔）</label>
@@ -463,29 +470,37 @@
     </div>
 
     <script>
-        // 配置
+        // ========== 配置 ==========
         const SECRET_KEY = 'm';
+        // 默认数据（你修改后通过Git上传，所有人访问都会看到这些内容）
         const defaultData = [
             {
                 id: 1,
-                title: '示例项目 01',
-                videoUrl: 'https://player.bilibili.com/player.html?bvid=BV1xx411c7mX&page=1&autoplay=0',
-                keywords: ['动态设计', '视觉实验', 'MG动画'],
-                description: '为品牌创作的动态视觉片段，融合了图形与实拍，探索运动与节奏。'
+                title: 'Unity博物馆漫游',
+                videoUrl: 'https://player.bilibili.com/player.html?isOutside=true&aid=112940829181775&bvid=BV1WdYSesEx5&cid=500001645407271&p=1',
+                keywords: ['Unity', 'Maya', 'PS', 'C#'],
+                description: '完成场景搭建，整合文物模型，构建完整博物馆交互环境，实现第一人称自由漫游系统，支持WASD移动、鼠标视角控制、碰撞检测，优化移动流畅度，开发展品点击高亮+信息面板的交互逻辑。最终部署为可执行Demo。'
             },
             {
                 id: 2,
-                title: '示例项目 02',
-                videoUrl: 'https://player.bilibili.com/player.html?bvid=BV1k4411L7Nk&page=1&autoplay=0',
-                keywords: ['UI 设计', '界面动效', '交互原型'],
-                description: '一个移动应用的概念设计展示，专注于微交互与过渡效果。'
+                title: 'RPG',
+                videoUrl: 'https://player.bilibili.com/player.html?isOutside=true&aid=115546045553171&bvid=BV1GnCKBLEZj&cid=33991886770&p=1',
+                keywords: ['UGUI', '粒子系统', 'MVC框架', 'VSCode'],
+                description: '设计并实现6大核心系统（种植、任务、背包、时间/天气、角色控制、数据存储），独立设计美术资源，导入Unity使用2D Animation系统制作动画状态机，实现任务行走站立等动画，设计JSON存档系统，保存土地状态、作物生长进度、背包数据等。'
             },
             {
                 id: 3,
-                title: '示例项目 03',
-                videoUrl: 'https://player.bilibili.com/player.html?bvid=BV17x411w7KC&page=1&autoplay=0',
-                keywords: ['创意编程', '生成艺术', 'TouchDesigner'],
-                description: '使用实时渲染引擎创作的视听作品，探讨数字材质与光影。'
+                title: 'UE5场景搭建',
+                videoUrl: 'https://player.bilibili.com/player.html?isOutside=true&aid=115727424034999&bvid=BV1AhqbBLEvn&cid=34768423524&p=1',
+                keywords: ['UE5', '地编', '材质', '3dmax'],
+                description: '搭建场景白模，完成光影调试'
+            },
+            {
+                id: 4,
+                title: '拼夕夕之魂',
+                videoUrl: 'https://player.bilibili.com/player.html?isOutside=true&aid=116148314117460&bvid=BV1iJAaz6EaR&cid=36355703866&p=1',
+                keywords: ['GJ', '聚光灯48h', 'Unity', '程序'],
+                description: '48小时游戏开发作品'
             }
         ];
 
@@ -513,10 +528,11 @@
         const editCancelBtn = document.getElementById('editCancelBtn');
         const editConfirmBtn = document.getElementById('editConfirmBtn');
 
-        // 替换为指定的回形针SVG字符串（退出管理模式时恢复）
+        // 回形针SVG
         const PAPERCLIP_SVG = `<svg t="1773043726130" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1636" width="44" height="44"><path d="M311.68 892.8a190.56 190.56 0 0 1-134.72-325.28l355.04-354.88A8 8 0 0 1 544 224L188.32 578.88A174.56 174.56 0 1 0 435.2 825.6l474.88-474.88A125.76 125.76 0 1 0 732.32 172.8L373.44 531.52a84.64 84.64 0 1 0 119.84 119.84l260.8-260.64a8 8 0 0 1 11.36 11.36L504.48 662.72a100.64 100.64 0 1 1-142.4-142.4l358.88-358.88a141.76 141.76 0 1 1 200.48 200.48L446.4 836.96a189.28 189.28 0 0 1-134.72 55.84z" p-id="1637"></path></svg>`;
 
         function init() {
+            // 读取本地数据（优先本地预览）或默认数据
             const stored = localStorage.getItem('bilibiliVideoList');
             videoList = stored ? JSON.parse(stored) : defaultData;
             renderList();
@@ -580,6 +596,7 @@
         }
 
         function bindEvents() {
+            // 列表点击切换视频
             listContainer.addEventListener('click', (e) => {
                 const item = e.target.closest('.video-item');
                 if (!item || isManageMode) return;
@@ -587,6 +604,7 @@
                 switchVideo(id);
             });
 
+            // 管理按钮点击
             manageBtn.addEventListener('click', () => {
                 if (isManageMode) {
                     exitManageMode();
@@ -597,6 +615,7 @@
                 }
             });
 
+            // 密码验证
             pwdCancelBtn.addEventListener('click', () => passwordModal.style.display = 'none');
             pwdConfirmBtn.addEventListener('click', () => {
                 if (passwordInput.value.trim() === SECRET_KEY) {
@@ -608,6 +627,7 @@
                 }
             });
 
+            // 编辑/删除操作
             listContainer.addEventListener('click', (e) => {
                 if (!isManageMode) return;
                 if (e.target.classList.contains('edit-btn')) {
@@ -631,8 +651,10 @@
                 }
             });
 
+            // 新增项目
             addBtn.addEventListener('click', () => openEditModal(null));
 
+            // 保存编辑
             editCancelBtn.addEventListener('click', () => {
                 editModal.style.display = 'none';
                 editId = null;
@@ -668,6 +690,7 @@
                 editId = null;
             });
 
+            // 模态框点击空白处关闭
             window.addEventListener('click', (e) => {
                 if (e.target === passwordModal) passwordModal.style.display = 'none';
                 if (e.target === editModal) {
@@ -676,6 +699,7 @@
                 }
             });
 
+            // 密码框回车确认
             passwordInput.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') pwdConfirmBtn.click();
             });
@@ -683,7 +707,6 @@
 
         function enterManageMode() {
             isManageMode = true;
-            // 替换按钮内容为文本
             manageBtn.innerHTML = '退出管理';
             manageBtn.classList.add('danger');
             addBtn.classList.remove('hidden');
@@ -692,7 +715,6 @@
 
         function exitManageMode() {
             isManageMode = false;
-            // 恢复指定的回形针 SVG
             manageBtn.innerHTML = PAPERCLIP_SVG;
             manageBtn.classList.remove('danger');
             addBtn.classList.add('hidden');
